@@ -36,7 +36,7 @@ function remove(r,c){
  state.busy=true;state.hammer=false;if(hammer)state.tools.hammer--;else state.moves--;
  const gain=R.scoreFor(g.length);state.score+=gain;if(state.score>state.best){state.best=state.score;safeSave('lemon-best',state.best);}update();playSound(g.length);
  if(g.length>=5)toast((g.length>=8?'太棒了！':'甜蜜连消！')+' +'+gain);
- const old=state.nodes;g.forEach(([y,x])=>{const n=old[y][x];scene.particles(n.getPosition(),state.board[y][x]);n.runAction(cc.sequence(cc.spawn(cc.scaleTo(.17,0),cc.fadeOut(.16)),cc.removeSelf()));});
+ const pop=GameUI.text(scene.fx,'+'+gain,point(r,c).x,point(r,c).y+12,28,'#fff6ab','#704327');pop.runAction(cc.sequence(cc.spawn(cc.moveBy(.7,cc.p(0,55)),cc.fadeOut(.7)),cc.removeSelf()));const old=state.nodes;g.forEach(([y,x])=>{const n=old[y][x];scene.particles(n.getPosition(),state.board[y][x]);n.runAction(cc.sequence(cc.spawn(cc.scaleTo(.17,0),cc.fadeOut(.16)),cc.removeSelf()));});
  const result=R.collapse(state.board,g);state.board=result.board;
  scene.scheduleOnce(function(){
    const next=Array.from({length:R.SIZE},()=>Array(R.SIZE));
@@ -45,11 +45,11 @@ function remove(r,c){
  },.18);
 }
 window.LemonScene=cc.Scene.extend({
- onEnter:function(){this._super();scene=this;this.addChild(new cc.LayerColor(cc.color(241,243,231,255),448,448));this.background=new cc.DrawNode();this.addChild(this.background);for(let r=0;r<7;r++)for(let c=0;c<7;c++){const p=point(r,c);this.background.drawRect(cc.p(p.x-29,p.y-29),cc.p(p.x+29,p.y+29),cc.color(250,250,242,255),0,cc.color(0,0,0,0));}
- this.fruits=new cc.Node();this.addChild(this.fruits);this.highlights=new cc.Node();this.addChild(this.highlights,3);this.fx=new cc.Node();this.addChild(this.fx,5);
- cc.eventManager.addListener({event:cc.EventListener.TOUCH_ONE_BY_ONE,swallowTouches:true,onTouchBegan:function(touch){const p=touch.getLocation();if(p.x<0||p.y<0||p.x>=448||p.y>=448)return false;remove(Math.floor((448-p.y)/CELL),Math.floor(p.x/CELL));return true;}},this);
- const canvas=$('gameCanvas');canvas.tabIndex=0;canvas.addEventListener('keydown',e=>{if(blocked())return;let [r,c]=state.keyboard;const dirs={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};if(dirs[e.key]){e.preventDefault();r=Math.max(0,Math.min(6,r+dirs[e.key][0]));c=Math.max(0,Math.min(6,c+dirs[e.key][1]));state.keyboard=[r,c];scene.highlight([[r,c]]);}else if(e.key==='Enter'||e.key===' '){e.preventDefault();remove(r,c);}else if(e.key==='Escape'){state.hammer=false;scene.clearHighlights();update();}});
- bindUI();start();
+ onEnter:function(){this._super();scene=this;this.boardRoot=new cc.Node();this.boardRoot.setPosition(16,238);this.addChild(this.boardRoot,2);this.boardRoot.addChild(new cc.LayerColor(cc.color(113,80,45,255),448,448));this.background=new cc.DrawNode();this.boardRoot.addChild(this.background);for(let r=0;r<7;r++)for(let c=0;c<7;c++){const p=point(r,c);this.background.drawRect(cc.p(p.x-29,p.y-29),cc.p(p.x+29,p.y+29),cc.color(249,224,162,255),0,cc.color(0,0,0,0));}
+ this.fruits=new cc.Node();this.boardRoot.addChild(this.fruits);this.highlights=new cc.Node();this.boardRoot.addChild(this.highlights,3);this.fx=new cc.Node();this.boardRoot.addChild(this.fx,5);
+ cc.eventManager.addListener({event:cc.EventListener.TOUCH_ONE_BY_ONE,swallowTouches:true,onTouchBegan:function(touch){const p=scene.boardRoot.convertToNodeSpace(touch.getLocation());if(p.x<0||p.y<0||p.x>=448||p.y>=448)return false;remove(Math.floor((448-p.y)/CELL),Math.floor(p.x/CELL));return true;}},this);
+ const canvas=$('gameCanvas');canvas.tabIndex=0;canvas.addEventListener('keydown',e=>{if(blocked())return;let [r,c]=state.keyboard;const dirs={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};if(dirs[e.key]){e.preventDefault();r=Math.max(0,Math.min(6,r+dirs[e.key][0]));c=Math.max(0,Math.min(6,c+dirs[e.key][1]));state.keyboard=[r,c];scene.highlight([[r,c]]);}else if(e.key==='Enter'||e.key===' '){e.preventDefault();remove(r,c);}else if(e.key==='Escape'){state.hammer=false;scene.clearHighlights();update();}},true);
+ bindUI();start();this.ui=GameUI.create(this,'lemon');
  },
  fruit:function(type){const sprite=new cc.Sprite(LemonArt.textures[type]);sprite.setScale(62/192);return sprite;},
  renderBoard:function(animate){this.fruits.removeAllChildren();state.nodes=Array.from({length:7},()=>Array(7));for(let r=0;r<7;r++)for(let c=0;c<7;c++){const n=this.fruit(state.board[r][c]);n.setPosition(point(r,c));this.fruits.addChild(n);state.nodes[r][c]=n;if(animate){const scale=n.getScale();n.setScale(0);n.runAction(cc.sequence(cc.delayTime((r+c)*.018),cc.scaleTo(.28,scale).easing(cc.easeBackOut())));}}},
