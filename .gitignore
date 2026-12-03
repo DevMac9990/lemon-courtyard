@@ -1,0 +1,7 @@
+dist/
+node_modules/
+.DS_Store
+
+# Each sibling game has its own independent Git repository.
+/snake-game/
+/plane-game/

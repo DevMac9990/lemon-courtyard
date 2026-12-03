@@ -1,0 +1,8 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const R=require('../src/logic.js');
+const isolated=()=>Array.from({length:7},(_,r)=>Array.from({length:7},(_,c)=>(r+c)%5));
+test('only orthogonally connected fruit is included',()=>{const b=isolated();b[0][0]=b[0][1]=b[1][1]=4;assert.equal(R.groupAt(b,0,0).length,3);assert.deepEqual(R.groupAt(b,-1,0),[]);});
+test('single fruit cannot be a playable group; dead boards are repaired',()=>{const b=isolated();assert.equal(R.bestGroup(b).length,0);R.ensurePlayable(b);assert.ok(R.bestGroup(b).length>=2);});
+test('gravity preserves survivor order and fills exactly the removed cells',()=>{const b=isolated(),before=b.map(r=>r.slice());const {board,motions}=R.collapse(b,[[5,0],[3,0]],()=>.4);assert.deepEqual(board.map(r=>r[0]),[2,2,b[0][0],b[1][0],b[2][0],b[4][0],b[6][0]]);assert.equal(motions.filter(m=>m.fresh).length,2);assert.equal(motions.length,49);assert.deepEqual(b,before);for(let r=0;r<7;r++)assert.deepEqual(board[r].slice(1),b[r].slice(1));});
+test('large clusters score more and gain the five-fruit bonus',()=>{assert.equal(R.scoreFor(2),20);assert.equal(R.scoreFor(4),80);assert.equal(R.scoreFor(5),175);assert.equal(R.scoreFor(1),10);});
+test('random games retain valid dimensions and a playable group',()=>{for(let i=0;i<150;i++){let b=R.ensurePlayable(R.createBoard());for(let j=0;j<24;j++){const g=R.bestGroup(b);assert.ok(g.length>=2);b=R.collapse(b,g).board;b=R.ensurePlayable(b);assert.equal(b.length,7);assert.ok(b.every(r=>r.length===7&&r.every(v=>v>=0&&v<5)));}}});
+test('shuffling does not mutate original board and always allows a move',()=>{const b=isolated(),copy=b.map(r=>r.slice()),next=R.shuffled(b);assert.deepEqual(b,copy);assert.ok(R.bestGroup(next).length>=2);});
