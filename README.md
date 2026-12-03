@@ -33,15 +33,15 @@ npm run build # 生成 dist/ 静态站点，可自行部署
 
 实际观察到的参考特点：竖屏游戏区域、统一的金库冒险主题、显眼的行动按钮、顶部资源信息、底部操作区，以及招募与上阵的引导。参考的玩法是金库防守和角色布阵，不是消除游戏。
 
-本项目借鉴它的信息层级与即时反馈，采用独立的「柠檬小院」主题：森林果园插画、描边标题、立体按钮和鲜艳水果。采用 480 × 900 竖屏场景，封面进入游戏，桌面居中显示，手机等比缩放。HTML 仅保留画布、加载提示和屏幕外的辅助操作镜像。水果和封面均为本项目原创矢量美术，没有复用参考游戏的素材。
+本项目借鉴它的信息层级与即时反馈，采用独立的「柠檬小院」主题：森林果园插画、描边标题、立体按钮和鲜艳水果。采用 480 × 900 竖屏场景，封面进入游戏，桌面居中显示，手机等比缩放。HTML 仅保留画布、加载提示和屏幕外的辅助操作镜像。封面与水果采用 TuMeiAPI 的 gpt-image-2.6-flare 生成素材，没有复用参考游戏的素材。
 
 ## 文件
 
 - `src/logic.js`：独立的消除规则和计分。
 - `src/game.js`：Cocos 场景、点击、动画、道具、关卡与弹窗。
-- `src/art.js`：原创水果图形，生成 Cocos 纹理。
+- `src/art.js`：加载生成的水果精灵纹理。
 - `src/ui.js`：Cocos 封面、HUD、触摸按钮和弹窗。
-- `assets/scene.svg`：原创果园封面插画。
+- `assets/scene.svg`：旧版果园插画；当前使用 assets/cover-flare.webp 与 assets/sprites/。
 - `style.css`：画布的等比竖屏适配。
 - `vendor/cocos2d/`：官方 cocos2d/cocos2d-html5 引擎源码，MIT 许可见目录中的 licenses。
 
@@ -54,3 +54,7 @@ npm run build # 生成 dist/ 静态站点，可自行部署
 - 默认分支：`main`。推送后由 GitHub Actions 先运行规则测试，再构建并发布 `dist/`。
 - GitHub 仓库 Settings → Pages → Build and deployment → Source 选择 **GitHub Actions**。
 - 无需服务器、运行密钥或 CDN；引擎与资源通过相对路径加载，支持 GitHub Pages 仓库子路径。
+
+## 高清素材更新（2026-12-03）
+
+使用 TuMeiAPI 的 gpt-image-2.6-flare 生成封面与游戏精灵。源图和完整提示词保存在 output/imagegen/，运行资源与处理说明见 assets/ART.md。Cocos 开启 Retina（引擎最高 2 倍像素），文字纹理按设备像素比绘制，改善放大模糊。网页仅加载本地资源，不调用生图 API，也不包含 API 密钥。

@@ -51,7 +51,7 @@ window.LemonScene=cc.Scene.extend({
  const canvas=$('gameCanvas');canvas.tabIndex=0;canvas.addEventListener('keydown',e=>{if(blocked())return;let [r,c]=state.keyboard;const dirs={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};if(dirs[e.key]){e.preventDefault();r=Math.max(0,Math.min(6,r+dirs[e.key][0]));c=Math.max(0,Math.min(6,c+dirs[e.key][1]));state.keyboard=[r,c];scene.highlight([[r,c]]);}else if(e.key==='Enter'||e.key===' '){e.preventDefault();remove(r,c);}else if(e.key==='Escape'){state.hammer=false;scene.clearHighlights();update();}},true);
  bindUI();start();this.ui=GameUI.create(this,'lemon');
  },
- fruit:function(type){const sprite=new cc.Sprite(LemonArt.textures[type]);sprite.setScale(62/192);return sprite;},
+ fruit:function(type){const sprite=new cc.Sprite(LemonArt.textures[type]);sprite.setScale(62/sprite.getContentSize().width);return sprite;},
  renderBoard:function(animate){this.fruits.removeAllChildren();state.nodes=Array.from({length:7},()=>Array(7));for(let r=0;r<7;r++)for(let c=0;c<7;c++){const n=this.fruit(state.board[r][c]);n.setPosition(point(r,c));this.fruits.addChild(n);state.nodes[r][c]=n;if(animate){const scale=n.getScale();n.setScale(0);n.runAction(cc.sequence(cc.delayTime((r+c)*.018),cc.scaleTo(.28,scale).easing(cc.easeBackOut())));}}},
  clearHighlights:function(){this.highlights.removeAllChildren();},
  highlight:function(group){this.clearHighlights();group.forEach(([r,c])=>{const d=new cc.DrawNode(),p=point(r,c);d.drawCircle(cc.p(0,0),26,0,40,false,2,cc.color(137,164,94,235));d.setPosition(p);this.highlights.addChild(d);d.runAction(cc.repeatForever(cc.sequence(cc.spawn(cc.scaleTo(.55,1.08),cc.fadeTo(.55,95)),cc.spawn(cc.scaleTo(.55,1),cc.fadeTo(.55,255)))));});},

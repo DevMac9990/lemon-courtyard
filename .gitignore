@@ -5,3 +5,7 @@ node_modules/
 # Each sibling game has its own independent Git repository.
 /snake-game/
 /plane-game/
+
+# Private recovery URLs from image generation.
+/output/imagegen/*.download.json
+/output/imagegen/*.response.json
