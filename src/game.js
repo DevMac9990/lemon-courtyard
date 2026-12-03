@@ -6,7 +6,7 @@ const point=(r,c)=>cc.p(c*CELL+OFFSET,448-r*CELL-OFFSET);
 const safeLoad=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const safeSave=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 let scene,toastTimer,audio,returnFocus;
-const state={board:[],nodes:[],score:0,moves:24,level:1,target:1500,best:Number(safeLoad('lemon-best',0))||0,tools:{hint:3,shuffle:2,hammer:2},busy:false,ended:false,hammer:false,sound:safeLoad('lemon-sound',false)===true,keyboard:[0,0]};
+const state={board:[],nodes:[],score:0,moves:24,level:1,target:1500,best:Number(safeLoad('lemon-best',0))||0,tools:{hint:3,shuffle:2,hammer:2},busy:false,ended:false,hammer:false,sound:safeLoad('lemon-sound',true)===true,keyboard:[0,0]};
 function toast(message){$('floating-message').textContent=message;$('floating-message').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('floating-message').classList.remove('show'),1400);}
 function playSound(count=2){if(!state.sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();[0,1,2].slice(0,count>=5?3:2).forEach((v)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+v*.065;o.type='sine';o.frequency.value=[523.25,659.25,783.99][v];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.23);});}catch{}}
 function update(){
@@ -14,7 +14,7 @@ function update(){
  document.querySelector('.moves').classList.toggle('low',state.moves<=5);document.querySelectorAll('.score-stars i').forEach((s,i)=>s.classList.toggle('earned',state.score>=state.target*[.33,.66,1][i]));
  ['hint','shuffle','hammer'].forEach(k=>{$('count-'+k).textContent=state.tools[k];$('tool-'+k).disabled=state.tools[k]===0||state.ended||state.busy;});
  $('tool-hammer').classList.toggle('selected',state.hammer);$('hint-text').textContent=state.hammer?'选择一个水果，小木锤帮你消掉它':'点击 2 个或更多相邻同色水果，就能消除';
- $('sound').setAttribute('aria-pressed',String(state.sound));$('sound').setAttribute('aria-label',state.sound?'关闭音效':'开启音效');$('sound').querySelector('span').textContent=state.sound?'音效开启':'音效关闭';
+ $('sound').setAttribute('aria-pressed',String(state.sound));$('sound').setAttribute('aria-label',state.sound?'关闭音乐与音效':'开启音乐与音效');$('sound').querySelector('span').textContent=state.sound?'音乐与音效开启':'音乐与音效关闭';
 }
 function modal(icon,title,body,action,callback,closable=true){returnFocus=document.activeElement;$('modal-icon').textContent=icon;$('modal-title').textContent=title;$('modal-body').innerHTML=body;$('modal-action').textContent=action;$('modal-action').onclick=()=>{closeModal();if(callback)callback();};$('modal-close').hidden=!closable;$('modal').hidden=false;$('modal-action').focus();}
 function closeModal(){if(!$('modal-close').hidden){$('modal').hidden=true;returnFocus?.focus?.();}else{$('modal').hidden=true;}}
