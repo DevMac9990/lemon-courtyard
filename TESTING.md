@@ -11,6 +11,13 @@
 - Enter 可从封面开始；Cocos 玩法指南文字排版正常，无多余结算分数。
 - 新截图：`screenshots/cocos-mobile-home.jpg`、`screenshots/cocos-mobile-play.jpg`。
 
+## 本次改版线上验收
+
+- GitHub Actions 构建和 Pages 部署成功，已确认线上为新版封面。
+- 消消乐实际点击消除后得分 45、剩余 23 步。
+- 线上测试控制台无游戏 error / warn。
+- 线上截图：`screenshots/cocos-online-home.jpg`。
+
 ## 以下为改版前测试历史
 
 # 网页试玩与验证
